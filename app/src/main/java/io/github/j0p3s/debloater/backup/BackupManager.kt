@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.StatFs
 import io.github.j0p3s.debloater.data.Action
 import io.github.j0p3s.debloater.data.AppInfo
+import io.github.j0p3s.debloater.data.PackageRepository
 import io.github.j0p3s.debloater.shizuku.ShizukuManager
 import org.json.JSONArray
 import org.json.JSONObject
