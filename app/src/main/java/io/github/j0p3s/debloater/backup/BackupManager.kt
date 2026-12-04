@@ -88,7 +88,11 @@ class BackupManager(private val context: Context) {
             val src = File(path)
             val name = if (index == 0) "base.apk" else src.name.ifBlank { "split_$index.apk" }
             val dest = File(dir, name)
-            val expected = runCatching { src.length() }.getOrDefault(0L)
+            var expected = runCatching { src.length() }.getOrDefault(0L)
+            if (expected <= 0L && PackageRepository.isSafeApkPath(path)) {
+                // The app process often cannot stat /data/app; ask the shell so a truncated copy is still caught.
+                expected = ShizukuManager.exec("stat -c %s '$path'").stdout.trim().toLongOrNull() ?: 0L
+            }
             val direct = runCatching {
                 src.inputStream().use { input -> dest.outputStream().use { input.copyTo(it) } }
             }
@@ -104,7 +108,8 @@ class BackupManager(private val context: Context) {
 
     fun apkFilesFor(sessionId: String, entry: BackupEntry): List<File> {
         val dir = File(sessionDir(sessionId), "apks/${entry.packageName}")
-        val files = entry.apkFiles.map { File(dir, it) }.filter { it.isFile && it.length() > 0 }
+        val files = entry.apkFiles.filter { it.isNotBlank() && '/' !in it && '\\' !in it && it != ".." }
+            .map { File(dir, it) }.filter { it.isFile && it.length() > 0 }
         // base.apk must come first for pm install sessions.
         return files.sortedBy { if (it.name == "base.apk") 0 else 1 }
     }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.10 — 2026-12-04
+
+Safety fixes found by a code review of the backup code; no GUI change.
+
+- **Backups:** the APK backup now checks the copied size even when the app cannot read the original file itself (it asks the shell for the size), so a truncated copy made through Shizuku is no longer accepted as a good backup.
+- **Restore:** APK file names listed in a backup are ignored if they contain a path separator, so a hand-edited backup cannot point outside its own folder.
+
 ## 1.12.9 — 2026-11-10
 
 Text and layout review; no behaviour change in debloat, restore or cleaning.

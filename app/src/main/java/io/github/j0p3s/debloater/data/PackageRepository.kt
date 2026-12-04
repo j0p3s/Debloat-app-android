@@ -154,5 +154,10 @@ class PackageRepository(private val context: Context) {
 
         /** Package names go into shell commands, so only allow valid names. */
         fun isValidPackageName(name: String) = name.length in 1..255 && PACKAGE_NAME.matches(name)
+
+        private val APK_PATH = Regex("^/[A-Za-z0-9_./=+~-]+\\.apk$")
+
+        /** APK paths are placed in single quotes in shell commands, so only allow plain path characters. */
+        fun isSafeApkPath(path: String) = path.length <= 1024 && ".." !in path && APK_PATH.matches(path)
     }
 }
